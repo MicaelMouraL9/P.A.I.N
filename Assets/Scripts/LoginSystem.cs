@@ -5,85 +5,83 @@ using System.Text.RegularExpressions;
 
 public class LoginSystem : MonoBehaviour
 {
-    public void ResetData()
-    {
-        Debug.Log("BOTÃO CLICADO"); // 👈 teste
-        PlayerPrefs.DeleteAll();            
-        PlayerPrefs.Save();
-    }
-
     public TMP_InputField usernameInput;
     public TMP_InputField passwordInput;
 
-    public void Register()
+    public void ResetData()
     {
-        string username = usernameInput.text;
-        string password = passwordInput.text;
-
-        // Validar nome (apenas letras)
-        if (!Regex.IsMatch(username, "^[a-zA-Z]+$"))
-        {
-            Debug.Log("Invalid name!");
-            return;
-        }
-
-        // Validar senha
-        if (password.Length < 4)
-        {
-            Debug.Log("Too shorty!");
-            return;
-        }
-
-        // Verificar se já existe usuário
-        if (PlayerPrefs.HasKey("username"))
-        {
-            Debug.Log("Existent account!");
-            return;
-        }
-
-        // Salvar dados
-        PlayerPrefs.SetString("username", username);
-        PlayerPrefs.SetString("password", password);
-
+        PlayerPrefs.DeleteAll();
         PlayerPrefs.Save();
 
-        Debug.Log("Registration completed successfully!");
+        Debug.Log("ALL ACCOUNTS DELETED!");
+    }
+
+    public void Register()
+    {
+        string username = usernameInput.text.Trim();
+        string password = passwordInput.text;
+
+        if (!Regex.IsMatch(username, "^[a-zA-Z]+$"))
+        {
+            Debug.Log("Invalid username!");
+            return;
+        }
+
+        if (password.Length < 4)
+        {
+            Debug.Log("Password too short!");
+            return;
+        }
+
+        string userKey = "user_" + username;
+
+        if (PlayerPrefs.HasKey(userKey))
+        {
+            Debug.Log("Account already exists!");
+            return;
+        }
+
+        PlayerPrefs.SetString(userKey, password);
+        PlayerPrefs.Save();
+
+        Debug.Log("Registration successful!");
     }
 
     public void Login()
     {
-        string username = usernameInput.text;
+        string username = usernameInput.text.Trim();
         string password = passwordInput.text;
 
-        // Verificar se existe conta
-        if (!PlayerPrefs.HasKey("username"))
+        string userKey = "user_" + username;
+
+        if (!PlayerPrefs.HasKey(userKey))
         {
-            Debug.Log("No account found!");
+            Debug.Log("Account not found!");
             return;
         }
 
-        string savedUser = PlayerPrefs.GetString("username");
-        string savedPass = PlayerPrefs.GetString("password");
+        string savedPass = PlayerPrefs.GetString(userKey);
 
-        if (username == savedUser && password == savedPass)
+        if (savedPass != password)
         {
-            Debug.Log("Login sucefully!");
+            Debug.Log("Incorrect password!");
+            return;
+        }
 
-            // 🔍 Verificar se já tem personagem salvo
-            if (PlayerPrefs.HasKey("Character"))
-            {
-                Debug.Log("Loading game...");
-                SceneManager.LoadScene("GameScene");
-            }
+        PlayerPrefs.SetString("CurrentUser", username);
+        PlayerPrefs.Save();
+
+        string characterKey = "Character_" + username;
+
+        if (PlayerPrefs.HasKey(characterKey))
+        {
+            Debug.Log("Character found. Loading game...");
+            SceneManager.LoadScene("GameScene");
+        }
         else
         {
-            Debug.Log("Create a character.");
+            Debug.Log("Create your character.");
             SceneManager.LoadScene("CharacterSelect");
-        }
-        }
-        else
-        {
-            Debug.Log("Username or Password incorrect!");
         }
     }
 }

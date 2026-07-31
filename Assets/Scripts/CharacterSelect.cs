@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using TMPro;
 using UnityEngine.UI;
-using System.Text.RegularExpressions;
 
 public class CharacterSelect : MonoBehaviour
 {
@@ -14,35 +12,38 @@ public class CharacterSelect : MonoBehaviour
     public Button maleButton;
     public Button femaleButton;
 
-    [Header("Sprites Character 1")]
+    [Header("Visual Character 1")]
     public GameObject character1Male;
     public GameObject character1Female;
 
-    [Header("Sprites Character 2")]
+    [Header("Visual Character 2")]
     public GameObject character2Male;
     public GameObject character2Female;
 
     private int selectedCharacter = -1;
-    private string selectedGender = "";
+    private string selectedGender = "Male";
 
     private Color normalColor = Color.white;
     private Color selectedColor = Color.green;
 
-    void Start()
+    private void Start()
     {
-        // Estado inicial (opcional)
         ResetVisuals();
+
+        // Define Masculino como padrão
+        SelectGender("Male");
     }
 
-    // Reset visual inicial
-    void ResetVisuals()
+    private void ResetVisuals()
     {
+        // Mostrar versões masculinas inicialmente
         character1Male.SetActive(true);
         character1Female.SetActive(false);
 
         character2Male.SetActive(true);
         character2Female.SetActive(false);
 
+        // Resetar cores
         character1Button.image.color = normalColor;
         character2Button.image.color = normalColor;
 
@@ -50,47 +51,47 @@ public class CharacterSelect : MonoBehaviour
         femaleButton.image.color = normalColor;
     }
 
-    // Selecionar personagem
     public void SelectCharacter(int characterIndex)
     {
         selectedCharacter = characterIndex;
 
-        // Reset cor
         character1Button.image.color = normalColor;
         character2Button.image.color = normalColor;
 
-        // Destacar selecionado
         if (characterIndex == 0)
+        {
             character1Button.image.color = selectedColor;
-        else
+        }
+        else if (characterIndex == 1)
+        {
             character2Button.image.color = selectedColor;
+        }
 
-        Debug.Log("Personagem: " + selectedCharacter);
+        Debug.Log("Personagem selecionado: " + characterIndex);
     }
 
-    // Selecionar gênero
     public void SelectGender(string gender)
     {
         selectedGender = gender;
 
-        // Reset cor
         maleButton.image.color = normalColor;
         femaleButton.image.color = normalColor;
 
-        // Destacar botão
         if (gender == "Male")
+        {
             maleButton.image.color = selectedColor;
+        }
         else
+        {
             femaleButton.image.color = selectedColor;
+        }
 
-        // Atualizar sprites
-        UpdateCharacters();
+        UpdateCharacterVisuals();
 
-        Debug.Log("Gênero: " + selectedGender);
+        Debug.Log("Gênero selecionado: " + gender);
     }
 
-    // Atualizar sprites conforme gênero
-    void UpdateCharacters()
+    private void UpdateCharacterVisuals()
     {
         if (selectedGender == "Male")
         {
@@ -100,7 +101,7 @@ public class CharacterSelect : MonoBehaviour
             character2Male.SetActive(true);
             character2Female.SetActive(false);
         }
-        else if (selectedGender == "Female")
+        else
         {
             character1Male.SetActive(false);
             character1Female.SetActive(true);
@@ -110,32 +111,39 @@ public class CharacterSelect : MonoBehaviour
         }
     }
 
-    // Continuar para o jogo
     public void ContinueGame()
     {
-        // Verificar personagem
         if (selectedCharacter == -1)
         {
             Debug.Log("Pick a Class!");
             return;
         }
 
-        // Verificar gênero
-        if (selectedGender == "")
+        string currentUser =
+            PlayerPrefs.GetString("CurrentUser");
+
+        if (string.IsNullOrEmpty(currentUser))
         {
-            Debug.Log("Select a Gender!");
+            Debug.LogError("No logged user.");
             return;
         }
 
-        // Salvar dados
-        PlayerPrefs.SetInt("Character", selectedCharacter);
-        PlayerPrefs.SetString("Gender", selectedGender);
+        // Salva personagem da conta
+        PlayerPrefs.SetInt(
+            "Character_" + currentUser,
+            selectedCharacter
+        );
+
+        // Salva gênero da conta
+        PlayerPrefs.SetString(
+            "Gender_" + currentUser,
+            selectedGender
+        );
 
         PlayerPrefs.Save();
 
-        Debug.Log("Saved!");
+        Debug.Log("Character Saved!");
 
-        // Ir para o jogo
         SceneManager.LoadScene("GameScene");
     }
 }
